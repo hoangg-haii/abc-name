@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">z
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ABC Speaking Tool</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -36,7 +36,7 @@
                 <div>
                     <h1 class="text-2xl font-black text-slate-900 mb-0.5 tracking-tight uppercase">ABC Cambridge Tool</h1>
                     <div class="flex items-center gap-2">
-                        <span class="bg-blue-100 px-2 py-0.5 rounded text-[10px] font-bold text-blue-700 uppercase">V5.1</span>
+                        <span class="bg-blue-100 px-2 py-0.5 rounded text-[10px] font-bold text-blue-700 uppercase">V5.0</span>
                         <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">Gemini Vision Integration</p>
                     </div>
                 </div>
@@ -341,7 +341,8 @@
 
         function processList() {
             const input = document.getElementById('inputData').value;
-            const camLevel = document.getElementById('camLevel').value;
+            const camLevelSelect = document.getElementById('camLevel');
+            const camLevel = camLevelSelect.options[camLevelSelect.selectedIndex]?.text || camLevelSelect.value;
             const center = document.getElementById('tplCenter').value;
             const date = document.getElementById('tplDate').value || new Date().toLocaleDateString('vi-VN');
             const tbody = document.getElementById('resultBody');
@@ -363,15 +364,24 @@
                 // Quy đổi Lớp & Tuổi
                 const { className, ageText } = parseClassAndAge(lopRaw);
                 
-                // Họ và tên đầy đủ (TA + TV): Ví dụ "Andy Nguyễn Văn An"
-                const fullNameTATV = tenAnh ? `${tenAnh} ${hoTen}` : hoTen;
+                // Lấy 2 chữ cuối của tên tiếng Việt (ví dụ: Lê Hoàng Hải -> Hoàng Hải)
+                const vnNameParts = hoTen.split(/\s+/).filter(Boolean);
+                const shortVnName = vnNameParts.length >= 2 
+                    ? vnNameParts.slice(-2).join(' ') 
+                    : hoTen;
 
-                // Format Title: Speaking test - Tên lớp - Họ và tên đầy đủ (TA + TV) - Level học
-                const title = className 
-                    ? `Speaking test - ${className} - ${fullNameTATV} - ${camLevel}`
-                    : `Speaking test - ${fullNameTATV} - ${camLevel}`;
+                // Tên lớp hiển thị (ưu tiên ô Trung tâm / Lớp như "ABC 1")
+                const displayClass = center || className;
 
-                const bio = `${hoTen} - ${tenAnh} - ${ageText} - Test ${date}\n\nContact for work: Anh ngữ ABC Hội An\nEmail: abcenglishcenter@gmail.com\nHotline: 0393 62 1362\nFacebook: Anh Ngữ ABC Hội An\nAddress: 1362 Trần Thủ Độ, Điện Bàn Đông, Quảng Nam`;
+                // Định dạng Title: tên lớp + 2 chữ tên việt + tên tiếng anh + tên cấp độ speaking test
+                // Ví dụ: ABC 1 - Hoàng Hải Anna - Phonics Speaking Test
+                const fullNameCombined = tenAnh ? `${shortVnName} ${tenAnh}` : shortVnName;
+                const titleParts = [displayClass, fullNameCombined, camLevel].filter(p => p && p.trim() !== '');
+                const title = titleParts.join(' - ');
+
+                // Định dạng Description (Bio): họ tên việt + anh + tuổi + lớp + ngày thi
+                const bioHeaderParts = [hoTen, tenAnh, ageText, displayClass, date].filter(p => p && p.trim() !== '');
+                const bio = `${bioHeaderParts.join(' - ')}.\n\nBài thi cùng giáo viên thuộc hệ thống trung tâm, nhằm đánh giá mức độ kiến thức của bé sau thời gian học tập.\n\nContact for work: Anh ngữ ABC Hội An\nEmail: abcenglishcenter@gmail.com\nHotline: 0393 62 1362\nFacebook: Anh Ngữ ABC Hội An\nAddress: 1362 Trần Thủ Độ, Điện Bàn Đông, Đà Nẵng`;
 
                 rawItems.push({
                     hoTen,
